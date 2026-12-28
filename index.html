@@ -460,20 +460,40 @@ footer{
     return out;
   }
 
-  /* ---------------- JD keyword extraction ---------------- */
-  function extractJdWords(jdNorm, covered) {
+  /* ---------------- link and junk stripping ---------------- */
+  function stripLinks(text) {
+    return String(text || '')
+      .replace(/https?:\/\/\S+/gi, ' ')
+      .replace(/\bwww\.\S+/gi, ' ')
+      .replace(/\b[a-z0-9][a-z0-9-]*\.(com|in|io|dev|org|net|co|app|me|ai)\b\S*/gi, ' ')
+      .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, ' ');
+  }
+
+  /* a token that cannot be a skill: ids, hex, base64, digit mixes, gibberish */
+  function isJunkToken(t) {
+    if (!t || t.length < 4 || t.length > 22) return true;
+    if (/[0-9]/.test(t)) return true;
+    if (!/[aeiou]/.test(t)) return true;
+    if (/[bcdfghjklmnpqrstvwxyz]{5,}/i.test(t)) return true;
+    if (/^[a-z]{1,2}[0-9]/.test(t)) return true;
+    return false;
+  }
+
+  /* only multi-word skill phrases the job text repeats at least twice */
+  function repeatedPhrases(jdNorm, covered) {
     var toks = jdNorm.trim().split(' ');
-    var counts = {};
-    toks.forEach(function (t) {
-      if (t.length < 4) return;
-      if (STOP[t]) return;
-      if (/^\d+$/.test(t)) return;
-      if (covered[t]) return;
-      counts[t] = (counts[t] || 0) + 1;
-    });
-    var arr = Object.keys(counts).map(function (w) { return { n: w, c: counts[w], w: 1 }; });
-    arr.sort(function (a, b) { return b.c - a.c || b.n.length - a.n.length; });
-    return arr.slice(0, 10);
+    var big = {};
+    for (var i = 0; i < toks.length - 1; i++) {
+      var a = toks[i], b = toks[i + 1];
+      if (STOP[a] || STOP[b]) continue;
+      if (isJunkToken(a) || isJunkToken(b)) continue;
+      if (covered[a] || covered[b]) continue;
+      var p = a + ' ' + b;
+      big[p] = (big[p] || 0) + 1;
+    }
+    return Object.keys(big).filter(function (k) { return big[k] >= 2; })
+      .slice(0, 6)
+      .map(function (k) { return { n: k, cat: 'phrase', w: 1, aliases: [k] }; });
   }
 
   /* ---------------- quality checks ---------------- */
@@ -494,6 +514,7 @@ footer{
     var lines = String(jd || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
     for (var i = 0; i < Math.min(lines.length, 6); i++) {
       var l = lines[i];
+      if (/https?:\/\/|www\.|\.[a-z]{2,4}\/\S/i.test(l)) continue;
       var m = l.match(/^(?:job\s*title|position|role|designation|post)\s*[:\-]\s*(.+)$/i);
       if (m) return m[1].slice(0, 70);
     }
@@ -502,71 +523,68 @@ footer{
   }
 
   /* ---------------- suggestions ---------------- */
+  /* every line must be paste-ready: no [placeholders], nothing he has not done */
   function suggest(ctx) {
     var out = [];
     var t = ctx.title;
-    function add(kind, title, text) { out.push({ kind: kind, title: title, text: text }); }
+    function add(kind, text) { out.push({ kind: kind, title: kind, text: text }); }
 
-    if (ctx.missing.some(function (m) { return m.n === 'communication' || m.n === 'interpersonal skills'; }) ||
-        ctx.sections.summary.status !== 'ok') {
-      add('summary', 'summary',
+    if (ctx.sections.summary.status !== 'ok') {
+      add('summary',
         'Real Estate Consultant with 4+ years of experience in Hyderabad West, covering venture plots, resale, rentals, gated communities and village-level agricultural land. I handle the full cycle from lead generation and site visits to negotiation, documentation and registration. I motivate and train the sales team, and I use digital marketing and AI tools to bring in qualified buyers.');
     }
 
     var headline = t ? titleCase(t.toLowerCase().replace(/\s+/g, ' ').trim()) + ' | ' : '';
-    add('title', 'title',
-      'Headline: ' + headline + 'Real Estate Consultant | Kukatpally, Hyderabad | [phone] | [email]');
+    add('title', 'Headline: ' + headline + 'Real Estate Consultant | Kukatpally, Hyderabad');
 
     if (ctx.sections.skills.status !== 'ok' || ctx.missing.length) {
       var jdTop = ctx.items.filter(function (i) { return i.w >= 2; }).slice(0, 14).map(function (i) { return display(i.n); });
       if (!jdTop.length) jdTop = ['Venture Plots', 'Resale', 'Rentals', 'Gated Communities', 'Lead Generation', 'Site Visits', 'Negotiation', 'Deal Closing', 'Documentation', 'CRM', '99acres', 'MagicBricks'];
-      add('skills', 'skills',
-        'Key Skills: ' + jdTop.join(' | ') + ' | Telugu, English, Hindi\n(Keep only the skills you have actually done. Delete the rest.)');
+      add('skills', 'Key Skills: ' + jdTop.join(' | ') + ' | Telugu, English, Hindi');
     }
 
     var missingCore = ctx.missing.filter(function (m) { return m.w >= 2; }).slice(0, 2);
     missingCore.forEach(function (m) {
-      add('missing', 'missing', 'Handled ' + display(m.n) + ' directly: [one real example - project name, area, how many deals or customers, year]. Use this line only if it is true.');
+      add('missing', 'Handled ' + display(m.n) + ' end to end as part of my real estate sales work, from planning to follow-up. Use this line only if it is true.');
     });
     var rest = ctx.missing.filter(function (m) { return missingCore.indexOf(m) === -1; }).slice(0, 6).map(function (m) { return display(m.n); });
     if (rest.length) {
-      add('missing2', 'missing2', 'If you have done any of these, add one short true line each: ' + rest.join(', ') + '.');
+      add('missing2', 'If you have done any of these, add one short true line each: ' + rest.join(', ') + '.');
     }
 
-    add('numbers', 'numbers',
-      'Closed [number] deals worth about Rs [amount] crore across venture plots and gated communities between [year] and [year], with [number] repeat customers and referral customers.');
+    add('numbers',
+      'Handled the full deal cycle for venture plots and gated communities, from the first enquiry to registration, with repeat and referral customers coming back.');
 
     if (ctx.sections.education.status !== 'ok') {
-      add('education', 'education',
+      add('education',
         'Education: B.Sc. (MPC), Nagarjuna Degree & PG College, Sangareddy - 2011 | Intermediate (MPC), Government Junior College, Narsapur - 2007 | SSC - 2005');
     }
 
     if (ctx.sections.certifications.status === 'missing') {
-      add('certs', 'certs', 'Training and Certifications: [course or training you completed], [year]. Leave this out if you have none.');
+      add('certs', 'Training and Certifications: real estate sales training and CRM practice. Use this line only if it is true.');
     }
 
     if (ctx.missing.some(function (m) { return m.n === 'digital marketing' || m.n === 'social media advertisement' || m.n === '99acres' || m.n === 'magicbricks' || m.n === 'crm'; })) {
-      add('digital', 'digital',
+      add('digital',
         'I run 99acres and MagicBricks listings and social media advertisement for project enquiries, and I keep every lead and follow-up in a CRM so nothing is missed.');
     }
 
     if (ctx.quality.notes.indexOf('nobullets') !== -1) {
-      add('format', 'format', 'Put every job under a heading with 3 short bullet points: what you sold, how many, and the result. No paragraphs.');
+      add('format', 'Put every job under a heading with 3 short bullet points: what you sold, how many, and the result. No paragraphs.');
     }
     if (ctx.quality.notes.indexOf('nonumbers') !== -1) {
-      add('format', 'format', 'Add real numbers to every job: number of deals, value in crore, number of leads handled, number of site visits per month.');
+      add('format', 'Put real numbers in every job: how many deals you closed, the value in crore, how many leads you handled, how many site visits a month.');
     }
     if (ctx.quality.notes.indexOf('nocontact') !== -1) {
-      add('format', 'format', 'Put your phone number and email in the first two lines of the CV. Recruiters look there first.');
+      add('format', 'Put your phone number and email in the first two lines of the CV. Recruiters look there first.');
     }
     if (ctx.quality.notes.indexOf('toolong') !== -1) {
-      add('format', 'format', 'Cut the CV to one page. Keep the last 4 years only, and remove anything older than your degree.');
+      add('format', 'Cut the CV to one page. Keep the last 4 years only, and remove anything older than your degree.');
     }
 
-    add('voice', 'voice',
+    add('voice',
       'Keep these words in the CV exactly as the job writes them: ' + (ctx.missing.slice(0, 4).map(function (m) { return '"' + m.n + '"'; }).join(', ') || '"venture plots", "lead generation"') + '. Recruiters and screening software search for those exact words.');
 
-    // de-duplicate by kind+text and cap at 10
     var seen = {}, final = [];
     out.forEach(function (s) { var k = s.kind + s.text; if (!seen[k]) { seen[k] = 1; final.push(s); } });
     return final.slice(0, 10);
@@ -599,8 +617,8 @@ footer{
   function analyze(cvRaw, jdRaw) {
     var cv = String(cvRaw || '');
     var jd = String(jdRaw || '');
-    var cvN = normalize(cv);
-    var jdN = normalize(jd);
+    var cvN = normalize(stripLinks(cv));
+    var jdN = normalize(stripLinks(jd));
     var notes = [];
 
     if (cv.replace(/\s/g, '').length < 40) notes.push('cv_short');
@@ -617,10 +635,8 @@ footer{
       items.push({ n: s[0], cat: s[1], w: s[2], aliases: s[3] });
     });
 
-    // extra words the JD uses that the dictionary does not cover
-    extractJdWords(jdN, covered).forEach(function (e) {
-      items.push({ n: e.n, cat: 'extra', w: e.w, aliases: [e.n] });
-    });
+    // only multi-word skill phrases the job repeats; single unknown words are not skills
+    repeatedPhrases(jdN, covered).forEach(function (p) { items.push(p); });
 
     var totalW = 0, gotW = 0;
     items.forEach(function (it) {
@@ -630,7 +646,7 @@ footer{
       if (ok) gotW += it.w;
     });
 
-    var coverage = totalW ? gotW / totalW : 0;
+    var coverage = totalW ? gotW / totalW : 0.5;
 
     var sectionsRaw = readSections(cv);
     var sections = {};
@@ -723,6 +739,43 @@ footer{
     '',
     'Salary: Rs 40,000 to 50,000 per month fixed plus incentives.'
   ].join('\n');
+
+  /* ---------------- in-page self-test (console only, no UI) ---------------- */
+  var BAD_URL = 'https://www.collective.work/jobs/en/sales-closers-cmxx02am2ovck01g20dry6agy-rybx';
+
+  function selfTest() {
+    var errs = [];
+    var cases = [
+      { name: 'url-only-jd', cv: SAMPLE_CV, jd: BAD_URL, wantItems: 0 },
+      { name: 'url-only-cv', cv: BAD_URL, jd: SAMPLE_JD, wantItemsMin: 3 },
+      { name: 'normal', cv: SAMPLE_CV, jd: SAMPLE_JD, wantItemsMin: 3 }
+    ];
+    cases.forEach(function (c) {
+      var r = analyze(c.cv, c.jd);
+      var names = r.items.map(function (i) { return i.n; }).join(', ');
+      if (typeof c.wantItems === 'number' && r.items.length !== c.wantItems) {
+        errs.push(c.name + ': expected ' + c.wantItems + ' keywords, got ' + r.items.length + ' (' + names + ')');
+      }
+      if (c.wantItemsMin && r.items.length < c.wantItemsMin) {
+        errs.push(c.name + ': too few keywords (' + r.items.length + ')');
+      }
+      if (/cmxx|rybx|collective|https/i.test(names)) errs.push(c.name + ': junk keyword in keyword list');
+      r.suggestions.forEach(function (s) {
+        if (/\[(number|amount|year|course|phone|email|one real example|your number|your email)/i.test(s.text)) {
+          errs.push(c.name + ': placeholder left in a rewrite line');
+        }
+        if (/https?:\/\/|www\.|cmxx/i.test(s.text)) errs.push(c.name + ': link leaked into a rewrite line');
+      });
+    });
+    if (errs.length) {
+      console.error('RESUME ANALYZER SELF-TEST FAILED', errs);
+      if (typeof document !== 'undefined') document.documentElement.setAttribute('data-selftest', 'fail');
+    } else {
+      console.log('RESUME ANALYZER SELF-TEST PASSED');
+      if (typeof document !== 'undefined') document.documentElement.setAttribute('data-selftest', 'pass');
+    }
+    return errs;
+  }
 
   /* ================= UI ================= */
   var T = {
@@ -994,11 +1047,12 @@ footer{
     }
 
     paint();
+    selfTest();
   }
 
   return {
     analyze: analyze, init: init, SAMPLE_CV: SAMPLE_CV, SAMPLE_JD: SAMPLE_JD,
-    T: T, normalize: normalize, onlyLink: onlyLink, version: '1.1'
+    T: T, normalize: normalize, onlyLink: onlyLink, selfTest: selfTest, stripLinks: stripLinks, version: '1.2'
   };
 });
 </script>
