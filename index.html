@@ -6,6 +6,12 @@
 <title>రెజ్యూమె అనలైజర్ | Resume Analyzer</title>
 <meta name="description" content="Paste your CV and a job description and see the match score, the missing skills and the lines to change. Free, runs on your phone, no account.">
 <meta name="theme-color" content="#2b1055">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Resume Analyzer">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="index,follow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1720'/%3E%3Crect x='14' y='10' width='36' height='44' rx='4' fill='%23ffb703'/%3E%3Crect x='20' y='20' width='24' height='4' rx='2' fill='%230f1720'/%3E%3Crect x='20' y='29' width='24' height='4' rx='2' fill='%230f1720'/%3E%3Crect x='20' y='38' width='15' height='4' rx='2' fill='%230f1720'/%3E%3C/svg%3E">
 <style>:root{
@@ -793,6 +799,8 @@ footer{
       paste: 'క్లిప్‌బోర్డ్ నుండి పేస్ట్ చేయండి',
       cvLinkErr: 'ఇది లింక్ మాత్రమే. లింక్ చదవలేము. CV ఫైల్ తెరిచి, టెక్స్ట్ మొత్తం కాపీ చేసి ఇక్కడ పేస్ట్ చేయండి.',
       jdLinkErr: 'ఇది లింక్ మాత్రమే. లింక్ చదవలేము. జాబ్ అడ్వర్టైజ్‌మెంట్ తెరిచి, టెక్స్ట్ కాపీ చేసి ఇక్కడ పేస్ట్ చేయండి.',
+      jdReading: 'జాబ్ పేజీ చదువుతున్నాను... కొంచెం ఆగండి.',
+      jdReadOk: 'జాబ్ పేజీ చదివాను. కింద టెక్స్ట్ చూసి, విశ్లేషించండి నొక్కండి.',
       cvHelp: 'CV టెక్స్ట్ ఎలా తీసుకోవాలి: Drive లో CV తెరవండి, టెక్స్ట్ మొత్తం సెలెక్ట్ చేసి కాపీ చేయండి, తిరిగి ఇక్కడికి వచ్చి పేస్ట్ బటన్ నొక్కండి.',
       pasteFail: 'క్లిప్‌బోర్డ్ చదవలేకపోయాం. బాక్స్ లో లాంగ్ ప్రెస్ చేసి Paste నొక్కండి.',
       pasteEmpty: 'క్లిప్‌బోర్డ్ లో టెక్స్ట్ లేదు. ముందు CV టెక్స్ట్ కాపీ చేయండి.',
@@ -831,6 +839,8 @@ footer{
       paste: 'Paste from clipboard',
       cvLinkErr: 'This is only a link. A link cannot be read. Open the CV file, copy all the text and paste it here.',
       jdLinkErr: 'This is only a link. A link cannot be read. Open the job advertisement, copy the text and paste it here.',
+      jdReading: 'Reading the job page... one moment.',
+      jdReadOk: 'Job page read. Check the text below, then tap Analyze.',
       cvHelp: 'How to get the text: open the CV in Drive, select all the text, copy it, come back and tap the Paste button.',
       pasteFail: 'Could not read the clipboard. Long-press inside the box and tap Paste.',
       pasteEmpty: 'The clipboard is empty. Copy the CV text first.',
@@ -946,15 +956,62 @@ footer{
 
     el('go').addEventListener('click', run);
 
+    /* the tiny free Cloudflare Worker that reads a job link for us */
+    var WORKER = 'https://resume-job-fetch.svofficials9999.workers.dev/';
+
+    function linkOf(text) {
+      var t = String(text || '').trim();
+      var m = t.match(/https?:\/\/[^\s<>"']+/i);
+      if (m) return m[0];
+      m = t.match(/(www\.)?[a-z0-9][a-z0-9.-]*\.(com|in|io|dev|org|net|co|app|me|ai)\/[^\s<>"']*/i);
+      return m ? 'https://' + m[0].replace(/^https?:\/\//i, '') : '';
+    }
+
+    function readJobPage(url) {
+      return fetch(WORKER + '?url=' + encodeURIComponent(url)).then(function (res) {
+        return res.json();
+      }).then(function (data) {
+        var text = data && data.text ? String(data.text) : '';
+        if (text.replace(/\s/g, '').length < 40 || onlyLink(text)) throw new Error('empty page');
+        return text;
+      });
+    }
+
+    var busy = false;
+
     function run() {
+      if (busy) return;
       var cv = el('cv').value, jd = el('jd').value;
       try { localStorage.setItem('ra.cv', cv); localStorage.setItem('ra.jd', jd); } catch (e) {}
       var cvIsLink = onlyLink(cv), jdIsLink = onlyLink(jd);
       setBoxMsg('cv', cvIsLink ? 'cvLinkErr' : null);
-      setBoxMsg('jd', jdIsLink ? 'jdLinkErr' : null);
-      if (cvIsLink || jdIsLink) {
+      setBoxMsg('jd', null);
+      if (cvIsLink) {
         el('msg').textContent = '';
         el('out').hidden = true;
+        return;
+      }
+      if (jdIsLink) {
+        /* a link in the job box: read the page for him instead of refusing */
+        var url = linkOf(jd);
+        el('out').hidden = true;
+        el('msg').textContent = T[state.lang].jdReading;
+        busy = true;
+        el('go').setAttribute('disabled', 'disabled');
+        readJobPage(url).then(function (text) {
+          busy = false;
+          el('go').removeAttribute('disabled');
+          el('jd').value = text;
+          try { localStorage.setItem('ra.jd', text); } catch (e) {}
+          el('msg').textContent = '';
+          setBoxMsg('jd', null);
+          run();
+        }, function () {
+          busy = false;
+          el('go').removeAttribute('disabled');
+          el('msg').textContent = '';
+          setBoxMsg('jd', 'jdLinkErr');
+        });
         return;
       }
       if (cv.replace(/\s/g, '').length < 40 || jd.replace(/\s/g, '').length < 40) {
@@ -1052,9 +1109,16 @@ footer{
 
   return {
     analyze: analyze, init: init, SAMPLE_CV: SAMPLE_CV, SAMPLE_JD: SAMPLE_JD,
-    T: T, normalize: normalize, onlyLink: onlyLink, selfTest: selfTest, stripLinks: stripLinks, version: '1.2'
+    T: T, normalize: normalize, onlyLink: onlyLink, selfTest: selfTest, stripLinks: stripLinks, version: '1.3'
   };
 });
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
 </script>
 </body>
 </html>

@@ -1,0 +1,20 @@
+{
+  "name": "Resume Analyzer - CV vs Job Match",
+  "short_name": "Resume Analyzer",
+  "description": "Paste your CV and a job advertisement, see the match score, the missing skills and the lines to change. Free, works on your phone, no account.",
+  "id": "/resume-analyzer/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#180a35",
+  "theme_color": "#2b1055",
+  "lang": "te",
+  "dir": "ltr",
+  "categories": ["productivity", "business"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
