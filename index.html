@@ -234,6 +234,56 @@ footer{
   box-shadow:0 5px 14px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.45);
 }
 .boxMsg[hidden]{display:none}
+
+/* ================= results screen: score gauge model ================= */
+.gaugeCard{
+  background:linear-gradient(160deg,#5b21b6 0%,#6d28d9 42%,#7c3aed 72%,#9333ea 100%);
+  text-align:center;padding-top:18px;border:1px solid rgba(255,255,255,.22);
+  box-shadow:0 16px 38px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.22);
+}
+.gaugeCard.mid{background:linear-gradient(160deg,#7c2d12 0%,#b45309 45%,#f59e0b 100%)}
+.gaugeCard.low{background:linear-gradient(160deg,#7f1d1d 0%,#b91c1c 45%,#ef4444 100%)}
+.gaugeWrap{position:relative;width:196px;max-width:64vw;margin:0 auto 4px}
+.gauge{width:100%;height:auto;display:block;transform:rotate(-90deg)}
+.gTrack{fill:none;stroke:rgba(255,255,255,.18);stroke-width:14}
+.gArc{fill:none;stroke:#ffd166;stroke-width:14;stroke-linecap:round;transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)}
+.gaugeCard.good .gArc{stroke:#4ade80;filter:drop-shadow(0 0 8px rgba(74,222,128,.55))}
+.gaugeCard.mid .gArc{stroke:#ffe066;filter:drop-shadow(0 0 8px rgba(255,224,102,.5))}
+.gaugeCard.low .gArc{stroke:#ff8787;filter:drop-shadow(0 0 8px rgba(255,135,135,.5))}
+.gaugeNum{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.gaugeNum b{font-size:47px;font-weight:900;line-height:1;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.3),0 0 26px rgba(255,255,255,.4)}
+.gaugeNum i{font-size:18px;font-weight:900;font-style:normal;color:#fff;margin-top:1px}
+.gaugeNum span{margin-top:7px;font-size:12px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;color:#f3e8ff}
+.countRow{display:flex;gap:10px;justify-content:center;margin:10px 0 9px;flex-wrap:wrap}
+.countPill{display:inline-flex;align-items:center;gap:7px;padding:7px 15px;border-radius:999px;font-size:13.5px;font-weight:800;color:#fff}
+.countPill b{font-size:17px;font-weight:900;line-height:1}
+.okPill{background:linear-gradient(180deg,#37b24d,#1f7a33);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 5px 14px rgba(0,0,0,.32)}
+.missPill{background:linear-gradient(180deg,#f03e3e,#b02525);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 5px 14px rgba(0,0,0,.32)}
+.scoreSmall{margin:0;font-size:13.5px;font-weight:700;color:#f6ecff}
+h2 .dot{width:11px;height:11px;border-radius:50%;display:inline-block;margin-right:8px;vertical-align:middle}
+.missDot{background:#ff6b6b;box-shadow:0 0 10px rgba(255,107,107,.9)}
+.okDot{background:#51cf66;box-shadow:0 0 10px rgba(81,207,102,.9)}
+
+/* section by section bars */
+.secRow{display:block;padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.secTop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.secBar{height:9px;border-radius:999px;background:rgba(0,0,0,.35);overflow:hidden}
+.secBar i{display:block;height:100%;border-radius:999px}
+.secRow.ok .secBar i{background:linear-gradient(90deg,#a3e635,#22c55e)}
+.secRow.weak .secBar i{background:linear-gradient(90deg,#ffd43b,#f59f00)}
+.secRow.missing .secBar i{background:linear-gradient(90deg,#ff922b,#e03131)}
+
+/* rewrite cards */
+.sugHead{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.sugNo{width:24px;height:24px;border-radius:8px;background:#fff;color:#2b1055;font-weight:900;font-size:13px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.sugKind{font-size:11.5px;font-weight:900;letter-spacing:.7px;text-transform:uppercase;color:#ffe9a8}
+
+/* sticky copy-all */
+.hasOut main{padding-bottom:104px}
+.stickyBar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(18,6,42,0),rgba(18,6,42,.94) 42%,#12062a)}
+.stickyCopy{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;padding:15px 18px;border:0;border-radius:16px;font-size:16.5px;font-weight:900;color:#3a2100;background:linear-gradient(180deg,#ffe066,#ffc300 55%,#f59f00);box-shadow:0 10px 24px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.8),inset 0 -3px 0 rgba(150,90,0,.35)}
+.stickyCopy b{background:rgba(0,0,0,.18);border-radius:999px;padding:1px 9px;font-size:14px}
+.stickyCopy:active{transform:translateY(2px)}
 </style>
 </head>
 <body>
@@ -819,6 +869,7 @@ footer{
       copyAll: 'అన్నీ కాపీ చేయండి',
       teT: 'పెద్ద మిస్ ఏమిటి',
       ok: 'బాగుంది', weak: 'మెరుగుపరచండి', missing: 'లేదు',
+      have: 'ఉన్నాయి', lack: 'లేవు', of: 'లో',
       secName: { summary: 'సమ్మరీ', skills: 'స్కిల్స్', experience: 'అనుభవం', education: 'చదువు', certifications: 'సర్టిఫికెట్స్' },
       noteCvShort: 'CV చాలా చిన్నది. మొత్తం CV పేస్ట్ చేయండి.',
       noteJdShort: 'జాబ్ డిస్క్రిప్షన్ చాలా చిన్నది. పూర్తి JD పేస్ట్ చేయండి.',
@@ -860,6 +911,7 @@ footer{
       copyAll: 'Copy all',
       teT: 'Biggest gap (Telugu)',
       ok: 'Good', weak: 'Weak', missing: 'Missing',
+      have: 'have', lack: 'missing', of: 'of',
       secName: { summary: 'Summary', skills: 'Skills', experience: 'Experience', education: 'Education', certifications: 'Certifications' },
       noteCvShort: 'The CV is very short. Paste the full CV.',
       noteJdShort: 'The job description is very short. Paste the full JD.',
@@ -951,6 +1003,7 @@ footer{
       state.last = null;
       el('out').innerHTML = '';
       el('out').hidden = true;
+      document.body.classList.remove('hasOut');
       el('msg').textContent = '';
       setBoxMsg('cv', null); setBoxMsg('jd', null);
       try { localStorage.removeItem('ra.cv'); localStorage.removeItem('ra.jd'); } catch (e) {}
@@ -1068,53 +1121,72 @@ footer{
       var t = T[state.lang];
       var h = [];
       var cls = r.score >= 75 ? 'good' : r.score >= 55 ? 'mid' : 'low';
+      var C = 2 * Math.PI * 66;
+      var off = C * (1 - Math.max(0, Math.min(100, r.score)) / 100);
 
-      h.push('<section class="card score ' + cls + '">');
-      h.push('<div class="scoreRow"><div class="num">' + r.score + '<span>%</span></div>');
-      h.push('<div class="scoreMeta"><div class="scoreLbl">' + esc(t.score) + '</div>');
-      h.push('<div class="bar"><i style="width:' + r.score + '%"></i></div>');
-      h.push('<div class="small">' + esc(t.scoreLine(r.counts.found, r.counts.total)) + '</div></div></div>');
+      /* 1. the score gauge */
+      h.push('<section class="card gaugeCard ' + cls + '">');
+      h.push('<div class="gaugeWrap">');
+      h.push('<svg class="gauge" viewBox="0 0 160 160" role="img" aria-label="' + esc(t.score) + ' ' + r.score + '%">');
+      h.push('<circle class="gTrack" cx="80" cy="80" r="66"></circle>');
+      h.push('<circle class="gArc" cx="80" cy="80" r="66" style="stroke-dasharray:' + C.toFixed(1) + ';stroke-dashoffset:' + off.toFixed(1) + '"></circle>');
+      h.push('</svg>');
+      h.push('<div class="gaugeNum"><b>' + r.score + '</b><i>%</i><span>' + esc(t.score) + '</span></div>');
+      h.push('</div>');
+      h.push('<div class="countRow">');
+      h.push('<span class="countPill okPill"><b>' + r.counts.found + '</b>' + esc(t.have) + '</span>');
+      h.push('<span class="countPill missPill"><b>' + r.missing.length + '</b>' + esc(t.lack) + '</span>');
+      h.push('</div>');
+      h.push('<p class="scoreSmall">' + esc(t.scoreLine(r.counts.found, r.counts.total)) + '</p>');
       var notes = r.notes.map(function (n) {
         return { cv_short: t.noteCvShort, jd_short: t.noteJdShort, few_keywords: t.noteFew }[n];
       }).filter(Boolean);
       if (notes.length) h.push('<div class="note">' + notes.map(esc).join('<br>') + '</div>');
       h.push('</section>');
 
-      h.push('<section class="card missCard"><h2>' + esc(t.missingT) + ' <span class="cnt">' + r.missing.length + '</span></h2>');
+      /* 2. keywords: what is missing first, then what is there */
+      h.push('<section class="card missCard"><h2><span class="dot missDot"></span>' + esc(t.missingT) + ' <span class="cnt">' + r.missing.length + '</span></h2>');
       h.push('<p class="small">' + esc(t.missingS) + '</p>');
       h.push(r.missing.length
         ? '<div class="chips">' + r.missing.map(function (m) { return '<span class="chip miss">' + esc(display(m.n)) + '</span>'; }).join('') + '</div>'
         : '<p class="empty">' + esc(t.empty) + '</p>');
       h.push('</section>');
 
-      h.push('<section class="card okCard"><h2>' + esc(t.presentT) + ' <span class="cnt">' + r.present.length + '</span></h2>');
+      h.push('<section class="card okCard"><h2><span class="dot okDot"></span>' + esc(t.presentT) + ' <span class="cnt">' + r.present.length + '</span></h2>');
       h.push('<p class="small">' + esc(t.presentS) + '</p>');
       h.push(r.present.length
         ? '<div class="chips">' + r.present.map(function (m) { return '<span class="chip ok">' + esc(display(m.n)) + '</span>'; }).join('') + '</div>'
         : '<p class="empty">' + esc(t.empty) + '</p>');
       h.push('</section>');
 
+      /* 3. section by section bars */
       h.push('<section class="card secCard"><h2>' + esc(t.sectionsT) + '</h2><div class="secs">');
       ['summary', 'skills', 'experience', 'education', 'certifications'].forEach(function (k) {
         var st = r.sections[k].status;
         var lbl = st === 'ok' ? t.ok : st === 'weak' ? t.weak : t.missing;
-        h.push('<div class="secRow"><span class="secName">' + esc(t.secName[k]) + '</span><span class="pill ' + st + '">' + esc(lbl) + '</span></div>');
+        var pct = st === 'ok' ? 100 : st === 'weak' ? 55 : 12;
+        h.push('<div class="secRow ' + st + '"><div class="secTop"><span class="secName">' + esc(t.secName[k]) + '</span><span class="pill ' + st + '">' + esc(lbl) + '</span></div>');
+        h.push('<div class="secBar"><i style="width:' + pct + '%"></i></div></div>');
       });
       h.push('</div></section>');
 
-      h.push('<section class="card sugCard"><h2>' + esc(t.sugT) + '</h2><p class="small">' + esc(t.sugS) + '</p>');
+      /* 4. the rewrite cards */
+      h.push('<section class="card sugCard"><h2>' + esc(t.sugT) + ' <span class="cnt">' + r.suggestions.length + '</span></h2><p class="small">' + esc(t.sugS) + '</p>');
       r.suggestions.forEach(function (s, i) {
-        h.push('<div class="sug k' + (i % 5) + '"><div class="sugText" id="sug' + i + '">' + esc(s.text).replace(/\n/g, '<br>') + '</div>');
+        h.push('<div class="sug k' + (i % 5) + '">');
+        h.push('<div class="sugHead"><span class="sugNo">' + (i + 1) + '</span><span class="sugKind">' + esc(s.kind) + '</span></div>');
+        h.push('<div class="sugText" id="sug' + i + '">' + esc(s.text).replace(/\n/g, '<br>') + '</div>');
         h.push('<button class="copyBtn" type="button" data-copy="' + esc(s.text) + '">' + esc(t.copy) + '</button></div>');
       });
       var all = r.suggestions.map(function (s) { return '- ' + s.text; }).join('\n\n');
-      h.push('<button class="ghost wide" type="button" data-copy="' + esc(all) + '">' + esc(t.copyAll) + '</button>');
+      h.push('<div class="stickyBar"><button class="stickyCopy" type="button" data-copy="' + esc(all) + '">' + esc(t.copyAll) + ' <b>' + r.suggestions.length + '</b></button></div>');
       h.push('</section>');
 
       h.push('<section class="card telugu"><h2>' + esc(t.teT) + '</h2><p>' + esc(r.telugu) + '</p></section>');
 
       el('out').innerHTML = h.join('');
       el('out').hidden = false;
+      document.body.classList.add('hasOut');
     }
 
     paint();
@@ -1123,7 +1195,7 @@ footer{
 
   return {
     analyze: analyze, init: init, SAMPLE_CV: SAMPLE_CV, SAMPLE_JD: SAMPLE_JD,
-    T: T, normalize: normalize, onlyLink: onlyLink, selfTest: selfTest, stripLinks: stripLinks, version: '1.4'
+    T: T, normalize: normalize, onlyLink: onlyLink, selfTest: selfTest, stripLinks: stripLinks, version: '1.5'
   };
 });
 </script>
