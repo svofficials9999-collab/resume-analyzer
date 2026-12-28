@@ -218,6 +218,16 @@ footer{
   h1{font-size:19px}
   .chip{font-size:14px;padding:6px 11px}
 }
+
+/* ---------- input help + box messages ---------- */
+.help{margin:9px 0 0;color:#dbe7f8;font-size:13.5px;font-weight:600;line-height:1.55;opacity:.95}
+.boxMsg{
+  margin:10px 0 0;padding:11px 13px;border-radius:13px;font-size:14.5px;font-weight:800;color:#fff;
+  background:linear-gradient(180deg,#ff8787,#c92a2a);
+  border:1px solid rgba(255,255,255,.5);
+  box-shadow:0 5px 14px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.45);
+}
+.boxMsg[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -232,11 +242,18 @@ footer{
   <section class="card input">
     <label for="cv" id="cvLabel">1. మీ CV టెక్స్ట్ పేస్ట్ చేయండి</label>
     <textarea id="cv" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+    <p class="boxMsg" id="cvMsg" role="alert" hidden></p>
+    <p class="help" id="cvHelp"></p>
+    <div class="row">
+      <button id="pasteCv" class="ghost" type="button"></button>
+    </div>
   </section>
   <section class="card input">
     <label for="jd" id="jdLabel">2. జాబ్ డిస్క్రిప్షన్ పేస్ట్ చేయండి</label>
     <textarea id="jd" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+    <p class="boxMsg" id="jdMsg" role="alert" hidden></p>
     <div class="row">
+      <button id="pasteJd" class="ghost" type="button"></button>
       <button id="sampleBtn" class="ghost" type="button">ఉదాహరణ నింపండి</button>
       <button id="clearBtn" class="ghost" type="button">క్లియర్</button>
     </div>
@@ -399,6 +416,20 @@ footer{
     }).join(' ');
   }
   function display(n) { return DISPLAY[n] || titleCase(n); }
+
+  /* true when a box holds nothing but a link: a link cannot be read as CV or JD text */
+  function onlyLink(text) {
+    var t = String(text || '').trim();
+    if (!t || t.length > 400) return false;
+    var re = /((https?:\/\/|www\.)[^\s<>"']+)|([a-z0-9][a-z0-9-]*\.(?:com|in|io|dev|org|net|co|app|me|ai)\/[^\s<>"']*)/gi;
+    var urls = t.match(re) || [];
+    var bare = /^(https?:\/\/)?(www\.)?[a-z0-9][a-z0-9.-]*\.(com|in|io|dev|org|net|co|app|me|ai)\/?\S*$/i.test(t);
+    if (!urls.length && !bare) return false;
+    var rest = t;
+    urls.forEach(function (u) { rest = rest.split(u).join(' '); });
+    rest = rest.replace(/[\s,.;:|<>()\[\]"'\/-]+/g, ' ').trim();
+    return rest.length <= 20;
+  }
   function uniq(a) { var seen = {}; return a.filter(function (x) { if (seen[x]) return false; seen[x] = 1; return true; }); }
 
   /* ---------------- section detection ---------------- */
@@ -706,6 +737,12 @@ footer{
       sample: 'ఉదాహరణ నింపండి',
       clear: 'క్లియర్',
       needBoth: 'CV మరియు జాబ్ డిస్క్రిప్షన్ రెండూ పేస్ట్ చేయండి.',
+      paste: 'క్లిప్‌బోర్డ్ నుండి పేస్ట్ చేయండి',
+      cvLinkErr: 'ఇది లింక్ మాత్రమే. లింక్ చదవలేము. CV ఫైల్ తెరిచి, టెక్స్ట్ మొత్తం కాపీ చేసి ఇక్కడ పేస్ట్ చేయండి.',
+      jdLinkErr: 'ఇది లింక్ మాత్రమే. లింక్ చదవలేము. జాబ్ అడ్వర్టైజ్‌మెంట్ తెరిచి, టెక్స్ట్ కాపీ చేసి ఇక్కడ పేస్ట్ చేయండి.',
+      cvHelp: 'CV టెక్స్ట్ ఎలా తీసుకోవాలి: Drive లో CV తెరవండి, టెక్స్ట్ మొత్తం సెలెక్ట్ చేసి కాపీ చేయండి, తిరిగి ఇక్కడికి వచ్చి పేస్ట్ బటన్ నొక్కండి.',
+      pasteFail: 'క్లిప్‌బోర్డ్ చదవలేకపోయాం. బాక్స్ లో లాంగ్ ప్రెస్ చేసి Paste నొక్కండి.',
+      pasteEmpty: 'క్లిప్‌బోర్డ్ లో టెక్స్ట్ లేదు. ముందు CV టెక్స్ట్ కాపీ చేయండి.',
       score: 'మ్యాచ్ శాతం',
       scoreLine: function (f, t) { return t + ' జాబ్ కీలక మాటల్లో ' + f + ' మీ CV లో ఉన్నాయి.'; },
       missingT: 'మీ CV లో లేనివి',
@@ -738,6 +775,12 @@ footer{
       sample: 'Fill example',
       clear: 'Clear',
       needBoth: 'Paste both the CV and the job description.',
+      paste: 'Paste from clipboard',
+      cvLinkErr: 'This is only a link. A link cannot be read. Open the CV file, copy all the text and paste it here.',
+      jdLinkErr: 'This is only a link. A link cannot be read. Open the job advertisement, copy the text and paste it here.',
+      cvHelp: 'How to get the text: open the CV in Drive, select all the text, copy it, come back and tap the Paste button.',
+      pasteFail: 'Could not read the clipboard. Long-press inside the box and tap Paste.',
+      pasteEmpty: 'The clipboard is empty. Copy the CV text first.',
       score: 'Match score',
       scoreLine: function (f, t) { return f + ' of ' + t + ' job keywords are in your CV.'; },
       missingT: 'Missing from your CV',
@@ -785,6 +828,11 @@ footer{
       el('go').textContent = t.go;
       el('sampleBtn').textContent = t.sample;
       el('clearBtn').textContent = t.clear;
+      el('pasteCv').textContent = t.paste;
+      el('pasteJd').textContent = t.paste;
+      el('cvHelp').textContent = t.cvHelp;
+      setBoxMsg('cv', el('cvMsg').getAttribute('data-kind'));
+      setBoxMsg('jd', el('jdMsg').getAttribute('data-kind'));
       el('hint').textContent = t.hint;
       el('langBtn').textContent = state.lang === 'te' ? 'English' : 'తెలుగు';
       el('langBtn').setAttribute('aria-label', state.lang === 'te' ? 'Switch to English' : 'తెలుగులో చూడండి');
@@ -798,10 +846,38 @@ footer{
       paint();
     });
 
+    function setBoxMsg(which, kind) {
+      var node = el(which === 'cv' ? 'cvMsg' : 'jdMsg');
+      if (kind) { node.setAttribute('data-kind', kind); node.textContent = T[state.lang][kind]; node.hidden = false; }
+      else { node.removeAttribute('data-kind'); node.textContent = ''; node.hidden = true; }
+    }
+
+    function wirePaste(btnId, taId, which) {
+      el(btnId).addEventListener('click', function () {
+        var ta = el(taId);
+        function put(text) {
+          var clean = String(text || '').trim();
+          if (!clean) { setBoxMsg(which, 'pasteEmpty'); return; }
+          ta.value = ta.value.trim() ? (ta.value.replace(/\s+$/, '') + '\n' + clean) : clean;
+          try { localStorage.setItem(which === 'cv' ? 'ra.cv' : 'ra.jd', ta.value); } catch (e) {}
+          setBoxMsg(which, onlyLink(ta.value) ? (which === 'cv' ? 'cvLinkErr' : 'jdLinkErr') : null);
+        }
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          navigator.clipboard.readText().then(put, function () { setBoxMsg(which, 'pasteFail'); ta.focus(); });
+        } else { setBoxMsg(which, 'pasteFail'); ta.focus(); }
+      });
+    }
+    wirePaste('pasteCv', 'cv', 'cv');
+    wirePaste('pasteJd', 'jd', 'jd');
+    ['cv', 'jd'].forEach(function (w) {
+      el(w).addEventListener('input', function () { setBoxMsg(w, null); });
+    });
+
     el('sampleBtn').addEventListener('click', function () {
       el('cv').value = SAMPLE_CV;
       el('jd').value = SAMPLE_JD;
       el('msg').textContent = '';
+      setBoxMsg('cv', null); setBoxMsg('jd', null);
       run();
     });
 
@@ -811,6 +887,7 @@ footer{
       el('out').innerHTML = '';
       el('out').hidden = true;
       el('msg').textContent = '';
+      setBoxMsg('cv', null); setBoxMsg('jd', null);
       try { localStorage.removeItem('ra.cv'); localStorage.removeItem('ra.jd'); } catch (e) {}
     });
 
@@ -819,6 +896,14 @@ footer{
     function run() {
       var cv = el('cv').value, jd = el('jd').value;
       try { localStorage.setItem('ra.cv', cv); localStorage.setItem('ra.jd', jd); } catch (e) {}
+      var cvIsLink = onlyLink(cv), jdIsLink = onlyLink(jd);
+      setBoxMsg('cv', cvIsLink ? 'cvLinkErr' : null);
+      setBoxMsg('jd', jdIsLink ? 'jdLinkErr' : null);
+      if (cvIsLink || jdIsLink) {
+        el('msg').textContent = '';
+        el('out').hidden = true;
+        return;
+      }
       if (cv.replace(/\s/g, '').length < 40 || jd.replace(/\s/g, '').length < 40) {
         el('msg').textContent = T[state.lang].needBoth;
         return;
@@ -913,7 +998,7 @@ footer{
 
   return {
     analyze: analyze, init: init, SAMPLE_CV: SAMPLE_CV, SAMPLE_JD: SAMPLE_JD,
-    T: T, normalize: normalize, version: '1.0'
+    T: T, normalize: normalize, onlyLink: onlyLink, version: '1.1'
   };
 });
 </script>
