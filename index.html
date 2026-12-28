@@ -251,9 +251,10 @@ footer{
 .gaugeCard.mid .gArc{stroke:#ffe066;filter:drop-shadow(0 0 8px rgba(255,224,102,.5))}
 .gaugeCard.low .gArc{stroke:#ff8787;filter:drop-shadow(0 0 8px rgba(255,135,135,.5))}
 .gaugeNum{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.gv{display:flex;align-items:flex-start;justify-content:center;line-height:1}
 .gaugeNum b{font-size:47px;font-weight:900;line-height:1;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.3),0 0 26px rgba(255,255,255,.4)}
-.gaugeNum i{font-size:18px;font-weight:900;font-style:normal;color:#fff;margin-top:1px}
-.gaugeNum span{margin-top:7px;font-size:12px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;color:#f3e8ff}
+.gaugeNum i{font-size:20px;font-weight:900;font-style:normal;color:#fff;margin:7px 0 0 2px}
+.gl{margin-top:9px;font-size:12px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;color:#f3e8ff}
 .countRow{display:flex;gap:10px;justify-content:center;margin:10px 0 9px;flex-wrap:wrap}
 .countPill{display:inline-flex;align-items:center;gap:7px;padding:7px 15px;border-radius:999px;font-size:13.5px;font-weight:800;color:#fff}
 .countPill b{font-size:17px;font-weight:900;line-height:1}
@@ -1131,7 +1132,7 @@ h2 .dot{width:11px;height:11px;border-radius:50%;display:inline-block;margin-rig
       h.push('<circle class="gTrack" cx="80" cy="80" r="66"></circle>');
       h.push('<circle class="gArc" cx="80" cy="80" r="66" style="stroke-dasharray:' + C.toFixed(1) + ';stroke-dashoffset:' + off.toFixed(1) + '"></circle>');
       h.push('</svg>');
-      h.push('<div class="gaugeNum"><b>' + r.score + '</b><i>%</i><span>' + esc(t.score) + '</span></div>');
+      h.push('<div class="gaugeNum"><span class="gv"><b>' + r.score + '</b><i>%</i></span><span class="gl">' + esc(t.score) + '</span></div>');
       h.push('</div>');
       h.push('<div class="countRow">');
       h.push('<span class="countPill okPill"><b>' + r.counts.found + '</b>' + esc(t.have) + '</span>');
