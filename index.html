@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>రెజ్యూమె అనలైజర్ | Resume Analyzer</title>
+<meta name="description" content="Paste your CV and a job description and see the match score, the missing skills and the lines to change. Free, runs on your phone, no account.">
+<meta name="theme-color" content="#0f1720">
+<meta name="robots" content="index,follow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1720'/%3E%3Crect x='14' y='10' width='36' height='44' rx='4' fill='%23ffb703'/%3E%3Crect x='20' y='20' width='24' height='4' rx='2' fill='%230f1720'/%3E%3Crect x='20' y='29' width='24' height='4' rx='2' fill='%230f1720'/%3E%3Crect x='20' y='38' width='15' height='4' rx='2' fill='%230f1720'/%3E%3C/svg%3E">
+<style>:root{
+  --bg:#0f1720;--card:#182430;--card2:#1f2e3d;--ink:#eef4f9;--mut:#9fb2c4;
+  --line:#2b3d4f;--acc:#ffb703;--acc2:#fb8500;--ok:#2ec27e;--mid:#f4a259;--low:#e4572e;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Telugu","Telugu Sangam MN",Arial,sans-serif;
+  font-size:17px;line-height:1.5;-webkit-text-size-adjust:100%;
+  padding:0 0 34px;overflow-x:hidden;
+}
+header{padding:16px 14px 10px;background:linear-gradient(160deg,#1b2b3a,#0f1720);border-bottom:1px solid var(--line)}
+.headRow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:20px;margin:0;letter-spacing:.2px;line-height:1.25}
+#tag{margin:6px 0 0;color:var(--mut);font-size:14px}
+#langBtn{
+  background:var(--card2);color:var(--ink);border:1px solid var(--line);
+  border-radius:999px;padding:0 14px;min-height:40px;font-size:14px;font-weight:600;flex:0 0 auto;
+}
+main{padding:12px 12px 0;max-width:640px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+label{display:block;font-weight:700;font-size:15px;margin:0 0 8px}
+textarea{
+  width:100%;min-height:150px;resize:vertical;background:#0d151d;color:var(--ink);
+  border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px;line-height:1.45;
+  font-family:inherit;
+}
+textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
+.row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+button{font-family:inherit;font-size:16px;cursor:pointer;border-radius:12px;border:1px solid var(--line)}
+#go{
+  width:100%;min-height:56px;background:linear-gradient(180deg,var(--acc),var(--acc2));
+  color:#1a1200;font-weight:800;font-size:18px;border:0;margin:2px 0 12px;
+  box-shadow:0 6px 18px rgba(255,183,3,.18);
+}
+#go:active{transform:translateY(1px)}
+.ghost{background:var(--card2);color:var(--ink);min-height:46px;padding:0 16px;font-weight:600;flex:1 1 auto}
+.wide{width:100%;margin-top:10px}
+#msg{color:#ffd166;font-weight:600;margin:0 0 10px;font-size:15px}
+#hint{color:var(--mut);font-size:13px;margin:0 0 4px;padding:0 2px}
+h2{font-size:17px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.cnt{background:var(--card2);color:var(--mut);border-radius:999px;padding:1px 9px;font-size:13px;font-weight:600}
+.small{color:var(--mut);font-size:14px;margin:0 0 10px}
+.empty{color:var(--mut);font-size:14px;margin:0}
+.scoreRow{display:flex;align-items:center;gap:14px}
+.num{font-size:46px;font-weight:800;line-height:1;letter-spacing:-1px}
+.num span{font-size:22px;font-weight:700;margin-left:2px}
+.score.good .num{color:var(--ok)}
+.score.mid .num{color:var(--mid)}
+.score.low .num{color:var(--low)}
+.scoreMeta{flex:1 1 auto;min-width:0}
+.scoreLbl{font-weight:700;font-size:15px;margin-bottom:6px}
+.bar{height:10px;background:#0d151d;border-radius:999px;overflow:hidden;margin-bottom:7px}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--acc2),var(--acc))}
+.score.good .bar i{background:linear-gradient(90deg,#1f9d63,#2ec27e)}
+.score.low .bar i{background:linear-gradient(90deg,#b83b1c,#e4572e)}
+.note{margin-top:12px;color:#ffd166;font-size:14px;border-top:1px solid var(--line);padding-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-block;padding:6px 11px;border-radius:999px;font-size:14px;border:1px solid var(--line);max-width:100%;overflow-wrap:anywhere}
+.chip.miss{background:rgba(228,87,46,.16);border-color:rgba(228,87,46,.5);color:#ffc9b8}
+.chip.ok{background:rgba(46,194,126,.14);border-color:rgba(46,194,126,.45);color:#b8f0d4}
+.secs{display:flex;flex-direction:column;gap:8px}
+.secRow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0d151d;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.secName{font-size:15px;font-weight:600}
+.pill{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;flex:0 0 auto}
+.pill.ok{background:rgba(46,194,126,.18);color:#8ff0c1}
+.pill.weak{background:rgba(244,162,89,.18);color:#ffd0a1}
+.pill.missing{background:rgba(228,87,46,.18);color:#ffb9a3}
+.sug{background:#0d151d;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.sugText{font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.copyBtn{margin-top:10px;background:var(--card2);color:var(--acc);min-height:44px;padding:0 16px;font-weight:700;width:100%}
+.telugu{background:#12202b;border-color:#2f4a5e}
+.telugu p{margin:0;font-size:16px;line-height:1.65;color:#dbe9f4}
+footer{text-align:center;color:#7d90a1;font-size:12.5px;padding:18px 14px 0;max-width:640px;margin:0 auto}
+@media (max-width:380px){
+  body{font-size:16px}
+  .num{font-size:40px}
+  h1{font-size:18px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="headRow">
+    <h1 id="brand">రెజ్యూమె అనలైజర్</h1>
+    <button id="langBtn" type="button">English</button>
+  </div>
+  <p id="tag"></p>
+</header>
+<main>
+  <section class="card">
+    <label for="cv" id="cvLabel">1. మీ CV టెక్స్ట్ పేస్ట్ చేయండి</label>
+    <textarea id="cv" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+  </section>
+  <section class="card">
+    <label for="jd" id="jdLabel">2. జాబ్ డిస్క్రిప్షన్ పేస్ట్ చేయండి</label>
+    <textarea id="jd" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+    <div class="row">
+      <button id="sampleBtn" class="ghost" type="button">ఉదాహరణ నింపండి</button>
+      <button id="clearBtn" class="ghost" type="button">క్లియర్</button>
+    </div>
+  </section>
+  <button id="go" type="button">విశ్లేషించండి</button>
+  <p id="msg" role="status" aria-live="polite"></p>
+  <div id="out" hidden></div>
+  <p id="hint"></p>
+</main>
+<footer>Created by D. Srinivas</footer>
+<noscript><p style="padding:14px;color:#ffd166">This tool needs JavaScript. Please open it in Chrome or Safari.</p></noscript>
+<script>/* Resume Analyzer - runs 100% in the browser. No network, no API key, no account. */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module !== 'undefined' && module.exports) { module.exports = api; }
+  else { root.RA = api; if (typeof document !== 'undefined') { api.init(); } }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  /* ---------------- stop words (job-ad boilerplate) ---------------- */
+  var STOP = {};
+  ('a an the and or but if then than that this these those of in on at to for from by with without into over under about above below ' +
+   'between among during before after since until while as is are was were be been being am do does did doing done have has had having ' +
+   'i me my we our you your he she it they them their there here what which who whom whose when where why how not no nor so such same own ' +
+   'just now even still again further once however therefore thus may might must shall should would could can will cannot able also more most ' +
+   'other others any each both all some few many much very only too out up down off per via etc please kindly note apply application ' +
+   'candidate candidates job jobs role company team teams work working works worked experience year years minimum preferred required ' +
+   'requirement requirements responsibility responsibilities description salary ctc lpa lakhs lakh rs inr benefits incentive incentives ' +
+   'fixed variable notice period immediate joiners walkin walk interview resume cv contact email phone number send full time fulltime ' +
+   'industry related relevant field opportunity position looking join joining hiring looking like need needs needed will want wants ' +
+   'hyderabad telangana india delhi bangalore bengaluru mumbai chennai pune noida gurgaon gurugram manager executive officer assistant ' +
+   'senior junior head engineer person people individual strong excellent good great best well ability skills skill knowledge understanding ' +
+   'including include includes ensure ensuring provide providing support supporting help helping make making take taking give giving ' +
+   'new also day days week weeks month months year every our their its it\u2019s youre you\u2019re we\u2019re ' +
+   'business businesses company\u2019s client clients customer customers product products service services market marketing sales ' +
+   'post posts posted share shared based across within using use used who\u2019s what\u2019s etc ' +
+   'real estate property properties land lands builder builders developer developers site sites office offices flat apartments ' +
+   'west east north south central area areas locality location city cities coordination coordinate coordinating reporting reports report mis ' +
+   'weekly daily monthly yearly plus overall total number numbers lot lots kind type types level levels scale growth ' +
+   'bachupally kukatpally miyapur gachibowli kokapet kphb nizampet medchal shadnagar tellapur narsingi manikonda lingampally chandanagar ' +
+   'secunderabad rangareddy sangareddy ' +
+   'achieve achieving conduct conducting follow following maintain maintaining submit submitting prepare preparing manage managing ' +
+   'build building develop developing deliver delivering track tracking update updating review reviewing assist assisting perform performing ' +
+   'meet meeting identify identifying implement implementing handle handling handle handle project projects graduate graduates ' +
+   'postgraduate freshers qualification qualifications degree bachelor masters mba bba bcom bsc btech stream english telugu hindi ' +
+   'through their these those such been being every also may drive driving driven').split(/\s+/).forEach(function (w) {
+    if (w) STOP[w] = 1;
+  });
+  // 'sales' and 'marketing' stay out of the generic extractor on purpose: they are covered by the skill list.
+
+  /* ---------------- skill dictionary: [name, category, weight, aliases] ---------------- */
+  var SKILLS = [
+    ['venture plots', 'core', 3, ['venture plot', 'ventures', 'venture', 'plotted development', 'plot development', 'plot sales', 'open plots', 'open plot', 'plotting', 'layouts']],
+    ['gated communities', 'core', 3, ['gated community', 'gated layout', 'gated villas']],
+    ['apartments', 'core', 2, ['apartment', 'flat', 'flats', 'flats sales']],
+    ['villas', 'core', 2, ['villa', 'villa plots']],
+    ['resale', 'core', 3, ['resales', 'secondary sales', 'resale property']],
+    ['rentals', 'core', 3, ['rental', 'renting', 'leasing', 'lease', 'tenant', 'tenants']],
+    ['commercial property', 'core', 2, ['commercial', 'commercial space', 'office space', 'shops', 'retail space']],
+    ['agricultural land', 'core', 3, ['agriculture land', 'agricultural lands', 'farm land', 'farm lands', 'farmhouse plots', 'agri land', 'agriculture fields']],
+    ['site visits', 'core', 3, ['site visit', 'site visits', 'site inspection', 'site showing']],
+    ['lead generation', 'core', 3, ['leads', 'lead gen', 'generate leads', 'generating leads', 'lead generation', 'enquiries', 'inquiries', 'prospects']],
+    ['cold calling', 'core', 2, ['cold call', 'cold calling', 'telecalling', 'tele calling', 'calling leads']],
+    ['negotiation', 'core', 3, ['negotiate', 'negotiating', 'negotiations', 'price negotiation']],
+    ['deal closing', 'core', 3, ['closing', 'closure', 'close deals', 'closing deals', 'sales closure', 'deal closure', 'conversion']],
+    ['sales targets', 'core', 3, ['target', 'targets', 'monthly target', 'revenue target', 'sales target', 'target oriented', 'result oriented']],
+    ['documentation', 'core', 2, ['documentation', 'sale deed', 'agreement', 'agreements', 'document verification', 'paper work', 'paperwork']],
+    ['registration', 'core', 2, ['registration', 'sub registrar', 'registrar office', 'property registration']],
+    ['rera', 'core', 2, ['rera', 'rera approved', 'rera registered', 'rera number']],
+    ['hmda', 'core', 2, ['hmda', 'hmda approved', 'hmda permission']],
+    ['dtcp', 'core', 2, ['dtcp', 'dtcp approved']],
+    ['due diligence', 'core', 2, ['title verification', 'legal verification', 'due diligence', 'encumbrance', 'ec verification', 'title check']],
+    ['channel partners', 'core', 3, ['channel partner', 'channel partners', 'brokers', 'broker network', 'agent network', 'channel sales']],
+    ['customer relationship', 'core', 3, ['client relationship', 'customer relations', 'customer handling', 'client servicing', 'customer service', 'relationship management', 'repeat customers', 'customer retention']],
+    ['pre sales', 'core', 2, ['pre sales', 'presales', 'pre-sales']],
+    ['post sales', 'core', 2, ['post sales', 'postsales', 'post-sales', 'possession', 'handover', 'after sales']],
+    ['home loans', 'core', 2, ['home loan', 'home loans', 'bank loan', 'loan documentation', 'loan processing', 'bank tie up']],
+    ['market research', 'core', 2, ['market research', 'competitor analysis', 'market study', 'market analysis', 'area knowledge']],
+    ['business development', 'core', 2, ['business development', 'new business']],
+    ['field sales', 'core', 2, ['field sales', 'field work', 'field visits', 'field marketing']],
+    ['team handling', 'core', 3, ['team handling', 'team lead', 'team leader', 'team management', 'handling team', 'train the team', 'training', 'motivate', 'motivating']],
+    ['sales strategy', 'core', 2, ['sales strategy', 'sales planning', 'sales plan', 'strategy']],
+    ['pricing', 'core', 2, ['pricing', 'price list', 'rate card', 'payment schedule', 'cost sheet']],
+    ['approvals', 'core', 2, ['approvals', 'building permission', 'layout permission', 'lp number', 'liaison', 'government liaison']],
+    ['property management', 'core', 1, ['property management']],
+    ['nri clients', 'core', 1, ['nri', 'nris', 'nri clients', 'overseas clients']],
+    ['walk in customers', 'core', 2, ['walk in', 'walk ins', 'walk-ins', 'walkin customers', 'walk in customers']],
+    ['inventory management', 'core', 1, ['inventory', 'inventory management', 'unit availability']],
+    ['digital marketing', 'digital', 2, ['digital marketing', 'online marketing', 'digital campaign']],
+    ['social media advertisement', 'digital', 2, ['social media', 'social media marketing', 'social media advertisement', 'facebook ads', 'instagram ads', 'meta ads', 'facebook marketing']],
+    ['99acres', 'digital', 2, ['99acres', '99 acres']],
+    ['magicbricks', 'digital', 2, ['magicbricks', 'magic bricks']],
+    ['housing com', 'digital', 1, ['housing com', 'housing.com', 'housing portal']],
+    ['whatsapp marketing', 'digital', 1, ['whatsapp marketing', 'whatsapp campaigns', 'whatsapp']],
+    ['google ads', 'digital', 2, ['google ads', 'adwords', 'google adwords', 'ppc']],
+    ['crm', 'digital', 2, ['crm', 'lead squared', 'leadsquared', 'zoho', 'sell do', 'saledo', 'salesforce', 'hubspot', 'crm software']],
+    ['ms excel', 'digital', 2, ['excel', 'ms excel', 'spreadsheets', 'google sheets', 'advanced excel']],
+    ['ms office', 'digital', 1, ['ms office', 'microsoft office', 'powerpoint', 'ms word', 'word documents']],
+    ['canva', 'digital', 1, ['canva', 'poster design', 'graphic design']],
+    ['ai tools', 'digital', 1, ['ai tools', 'artificial intelligence', 'chatgpt', 'ai technology']],
+    ['communication', 'soft', 1, ['communication', 'communication skills', 'verbal communication', 'written communication']],
+    ['interpersonal skills', 'soft', 1, ['interpersonal', 'interpersonal skills']],
+    ['presentation skills', 'soft', 1, ['presentation', 'presentations', 'presentation skills']],
+    ['time management', 'soft', 1, ['time management']],
+    ['problem solving', 'soft', 1, ['problem solving', 'problem-solving']],
+    ['leadership', 'soft', 1, ['leadership', 'lead a team', 'leading a team']],
+    ['self motivated', 'soft', 1, ['self motivated', 'self-motivated', 'self driven']],
+    ['languages', 'soft', 1, ['languages', 'telugu', 'hindi', 'bilingual', 'multilingual']]
+  ];
+
+  /* ---------------- sections ---------------- */
+  var SECTIONS = [
+    { key: 'summary', weight: 0.15, names: ['summary', 'professional summary', 'profile', 'career profile', 'objective', 'career objective', 'about me', 'about'] },
+    { key: 'skills', weight: 0.30, names: ['skills', 'key skills', 'core skills', 'core competencies', 'competencies', 'technical skills', 'skill set', 'expertise', 'areas of expertise'] },
+    { key: 'experience', weight: 0.30, names: ['experience', 'work experience', 'professional experience', 'employment', 'employment history', 'work history', 'career history', 'professional background'] },
+    { key: 'education', weight: 0.15, names: ['education', 'educational qualification', 'qualifications', 'qualification', 'academic', 'academics', 'educational background', 'education details'] },
+    { key: 'certifications', weight: 0.10, names: ['certifications', 'certification', 'certificates', 'certificate', 'courses', 'training', 'licenses', 'licence'] }
+  ];
+
+  var ALL_NAMES = [];
+  SECTIONS.forEach(function (s) { s.names.forEach(function (n) { ALL_NAMES.push({ name: n, key: s.key }); }); });
+  ALL_NAMES.sort(function (a, b) { return b.name.length - a.name.length; });
+
+  /* ---------------- helpers ---------------- */
+  function normalize(s) {
+    return ' ' + String(s || '').toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  }
+  function has(hay, alias) {
+    var a = String(alias).toLowerCase();
+    if (hay.indexOf(' ' + a + ' ') !== -1) return true;
+    if (a.indexOf(' ') === -1) {
+      if (hay.indexOf(' ' + a + 's ') !== -1) return true;
+      if (hay.indexOf(' ' + a + 'es ') !== -1) return true;
+    }
+    return false;
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  var DISPLAY = {
+    'rera': 'RERA', 'hmda': 'HMDA', 'dtcp': 'DTCP', 'crm': 'CRM', 'ms excel': 'MS Excel',
+    'ms office': 'MS Office', 'ai tools': 'AI Tools', '99acres': '99acres', 'magicbricks': 'MagicBricks',
+    'google ads': 'Google Ads', 'whatsapp marketing': 'WhatsApp Marketing', 'housing com': 'Housing.com',
+    'nri clients': 'NRI Clients', 'pre sales': 'Pre-Sales', 'post sales': 'Post-Sales',
+    'walk in customers': 'Walk-in Customers', 'home loans': 'Home Loans', 'field sales': 'Field Sales',
+    'cold calling': 'Cold Calling', 'lead generation': 'Lead Generation', 'deal closing': 'Deal Closing',
+    'channel partners': 'Channel Partners', 'customer relationship': 'Customer Relationship',
+    'sales targets': 'Sales Targets', 'due diligence': 'Due Diligence', 'business development': 'Business Development',
+    'social media advertisement': 'Social Media Advertisement', 'market research': 'Market Research'
+  };
+  function titleCase(s) {
+    return String(s).split(' ').map(function (w) {
+      if (w.length <= 2) return w;
+      return w.charAt(0).toUpperCase() + w.slice(1);
+    }).join(' ');
+  }
+  function display(n) { return DISPLAY[n] || titleCase(n); }
+  function uniq(a) { var seen = {}; return a.filter(function (x) { if (seen[x]) return false; seen[x] = 1; return true; }); }
+
+  /* ---------------- section detection ---------------- */
+  function headingKey(line) {
+    var n = ' ' + line.toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+    if (n.trim().length === 0 || n.trim().length > 42) return null;
+    for (var i = 0; i < ALL_NAMES.length; i++) {
+      if (n.indexOf(' ' + ALL_NAMES[i].name + ' ') !== -1) return ALL_NAMES[i].key;
+    }
+    return null;
+  }
+
+  function readSections(cv) {
+    var lines = String(cv || '').split(/\r?\n/);
+    var marks = [];
+    lines.forEach(function (line, i) {
+      var k = headingKey(line.trim());
+      if (k) marks.push({ i: i, key: k });
+    });
+    var out = {};
+    SECTIONS.forEach(function (s) { out[s.key] = { chars: 0, line: -1 }; });
+    marks.forEach(function (m, idx) {
+      if (out[m.key].line !== -1) return;
+      var end = idx + 1 < marks.length ? marks[idx + 1].i : lines.length;
+      var body = lines.slice(m.i + 1, end).join(' ').replace(/\s+/g, ' ').trim();
+      out[m.key] = { chars: body.length, line: m.i };
+    });
+    return out;
+  }
+
+  /* ---------------- JD keyword extraction ---------------- */
+  function extractJdWords(jdNorm, covered) {
+    var toks = jdNorm.trim().split(' ');
+    var counts = {};
+    toks.forEach(function (t) {
+      if (t.length < 4) return;
+      if (STOP[t]) return;
+      if (/^\d+$/.test(t)) return;
+      if (covered[t]) return;
+      counts[t] = (counts[t] || 0) + 1;
+    });
+    var arr = Object.keys(counts).map(function (w) { return { n: w, c: counts[w], w: 1 }; });
+    arr.sort(function (a, b) { return b.c - a.c || b.n.length - a.n.length; });
+    return arr.slice(0, 10);
+  }
+
+  /* ---------------- quality checks ---------------- */
+  function quality(cv) {
+    var q = 0, notes = [];
+    var len = cv.replace(/\s+/g, ' ').trim().length;
+    if (len >= 700) q += 0.25; else notes.push('short');
+    if (len >= 1400) q += 0.10;
+    if (/[\u2022\u00b7]|(^|\n)\s*[-*\u2013]\s+/.test(cv)) q += 0.20; else notes.push('nobullets');
+    if (/\d/.test(cv)) q += 0.20; else notes.push('nonumbers');
+    if (/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(cv) || /(\+?91[-\s]?)?[6-9]\d{9}/.test(cv.replace(/[-\s]/g, ''))) q += 0.10; else notes.push('nocontact');
+    if (len > 4500) notes.push('toolong');
+    return { score: Math.min(1, q), notes: notes, len: len };
+  }
+
+  /* ---------------- jd title ---------------- */
+  function jdTitle(jd) {
+    var lines = String(jd || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    for (var i = 0; i < Math.min(lines.length, 6); i++) {
+      var l = lines[i];
+      var m = l.match(/^(?:job\s*title|position|role|designation|post)\s*[:\-]\s*(.+)$/i);
+      if (m) return m[1].slice(0, 70);
+    }
+    if (lines.length && lines[0].length <= 70) return lines[0];
+    return '';
+  }
+
+  /* ---------------- suggestions ---------------- */
+  function suggest(ctx) {
+    var out = [];
+    var t = ctx.title;
+    function add(kind, title, text) { out.push({ kind: kind, title: title, text: text }); }
+
+    if (ctx.missing.some(function (m) { return m.n === 'communication' || m.n === 'interpersonal skills'; }) ||
+        ctx.sections.summary.status !== 'ok') {
+      add('summary', 'summary',
+        'Real Estate Consultant with 4+ years of experience in Hyderabad West, covering venture plots, resale, rentals, gated communities and village-level agricultural land. I handle the full cycle from lead generation and site visits to negotiation, documentation and registration. I motivate and train the sales team, and I use digital marketing and AI tools to bring in qualified buyers.');
+    }
+
+    var headline = t ? titleCase(t.toLowerCase().replace(/\s+/g, ' ').trim()) + ' | ' : '';
+    add('title', 'title',
+      'Headline: ' + headline + 'Real Estate Consultant | Kukatpally, Hyderabad | [phone] | [email]');
+
+    if (ctx.sections.skills.status !== 'ok' || ctx.missing.length) {
+      var jdTop = ctx.items.filter(function (i) { return i.w >= 2; }).slice(0, 14).map(function (i) { return display(i.n); });
+      if (!jdTop.length) jdTop = ['Venture Plots', 'Resale', 'Rentals', 'Gated Communities', 'Lead Generation', 'Site Visits', 'Negotiation', 'Deal Closing', 'Documentation', 'CRM', '99acres', 'MagicBricks'];
+      add('skills', 'skills',
+        'Key Skills: ' + jdTop.join(' | ') + ' | Telugu, English, Hindi\n(Keep only the skills you have actually done. Delete the rest.)');
+    }
+
+    var missingCore = ctx.missing.filter(function (m) { return m.w >= 2; }).slice(0, 2);
+    missingCore.forEach(function (m) {
+      add('missing', 'missing', 'Handled ' + display(m.n) + ' directly: [one real example - project name, area, how many deals or customers, year]. Use this line only if it is true.');
+    });
+    var rest = ctx.missing.filter(function (m) { return missingCore.indexOf(m) === -1; }).slice(0, 6).map(function (m) { return display(m.n); });
+    if (rest.length) {
+      add('missing2', 'missing2', 'If you have done any of these, add one short true line each: ' + rest.join(', ') + '.');
+    }
+
+    add('numbers', 'numbers',
+      'Closed [number] deals worth about Rs [amount] crore across venture plots and gated communities between [year] and [year], with [number] repeat customers and referral customers.');
+
+    if (ctx.sections.education.status !== 'ok') {
+      add('education', 'education',
+        'Education: B.Sc. (MPC), Nagarjuna Degree & PG College, Sangareddy - 2011 | Intermediate (MPC), Government Junior College, Narsapur - 2007 | SSC - 2005');
+    }
+
+    if (ctx.sections.certifications.status === 'missing') {
+      add('certs', 'certs', 'Training and Certifications: [course or training you completed], [year]. Leave this out if you have none.');
+    }
+
+    if (ctx.missing.some(function (m) { return m.n === 'digital marketing' || m.n === 'social media advertisement' || m.n === '99acres' || m.n === 'magicbricks' || m.n === 'crm'; })) {
+      add('digital', 'digital',
+        'I run 99acres and MagicBricks listings and social media advertisement for project enquiries, and I keep every lead and follow-up in a CRM so nothing is missed.');
+    }
+
+    if (ctx.quality.notes.indexOf('nobullets') !== -1) {
+      add('format', 'format', 'Put every job under a heading with 3 short bullet points: what you sold, how many, and the result. No paragraphs.');
+    }
+    if (ctx.quality.notes.indexOf('nonumbers') !== -1) {
+      add('format', 'format', 'Add real numbers to every job: number of deals, value in crore, number of leads handled, number of site visits per month.');
+    }
+    if (ctx.quality.notes.indexOf('nocontact') !== -1) {
+      add('format', 'format', 'Put your phone number and email in the first two lines of the CV. Recruiters look there first.');
+    }
+    if (ctx.quality.notes.indexOf('toolong') !== -1) {
+      add('format', 'format', 'Cut the CV to one page. Keep the last 4 years only, and remove anything older than your degree.');
+    }
+
+    add('voice', 'voice',
+      'Keep these words in the CV exactly as the job writes them: ' + (ctx.missing.slice(0, 4).map(function (m) { return '"' + m.n + '"'; }).join(', ') || '"venture plots", "lead generation"') + '. Recruiters and screening software search for those exact words.');
+
+    // de-duplicate by kind+text and cap at 10
+    var seen = {}, final = [];
+    out.forEach(function (s) { var k = s.kind + s.text; if (!seen[k]) { seen[k] = 1; final.push(s); } });
+    return final.slice(0, 10);
+  }
+
+  /* ---------------- Telugu explanation ---------------- */
+  var SEC_TE = { summary: 'సమ్మరీ', skills: 'స్కిల్స్', experience: 'అనుభవం', education: 'చదువు', certifications: 'సర్టిఫికెట్స్' };
+
+  function teluguNote(ctx) {
+    var p = [];
+    var miss = ctx.missing.slice(0, 3).map(function (m) { return display(m.n); });
+    if (miss.length) {
+      p.push('మీ CV లో ' + miss.join(', ') + ' అనే మాటలు లేవు. ఈ జాబ్ వాటిని అడుగుతోంది.');
+    }
+    var gapSecs = ['skills', 'summary', 'experience', 'education'].filter(function (k) { return ctx.sections[k].status !== 'ok'; });
+    if (gapSecs.length) {
+      p.push('మీ CV లో ' + gapSecs.map(function (k) { return SEC_TE[k]; }).join(', ') + ' సరిగా రాయలేదు.');
+    }
+    p.push('అందుకే మ్యాచ్ ' + ctx.score + '% వచ్చింది.');
+    if (ctx.score < 60) {
+      p.push('ముందు మిస్ అయిన స్కిల్స్ జోడించండి, తర్వాత మళ్ళీ చెక్ చేయండి.');
+    } else {
+      p.push('కొన్ని లైన్స్ మార్చితే 80% దాటుతుంది.');
+    }
+    p.push('మీకు ఆ పని అనుభవం ఉంటే రాయండి. లేకపోతే దగ్గరగా ఉన్న పని రాయండి. కల్పితం రాయకండి.');
+    return p.join(' ');
+  }
+
+  /* ---------------- main analysis ---------------- */
+  function analyze(cvRaw, jdRaw) {
+    var cv = String(cvRaw || '');
+    var jd = String(jdRaw || '');
+    var cvN = normalize(cv);
+    var jdN = normalize(jd);
+    var notes = [];
+
+    if (cv.replace(/\s/g, '').length < 40) notes.push('cv_short');
+    if (jd.replace(/\s/g, '').length < 40) notes.push('jd_short');
+
+    // dictionary items present in the JD
+    var items = [];
+    var covered = {};
+    SKILLS.forEach(function (s) {
+      var hit = s[3].some(function (a) { return has(jdN, a); }) || has(jdN, s[0]);
+      if (!hit) return;
+      s[3].forEach(function (a) { a.split(' ').forEach(function (w) { covered[w] = 1; }); });
+      s[0].split(' ').forEach(function (w) { covered[w] = 1; });
+      items.push({ n: s[0], cat: s[1], w: s[2], aliases: s[3] });
+    });
+
+    // extra words the JD uses that the dictionary does not cover
+    extractJdWords(jdN, covered).forEach(function (e) {
+      items.push({ n: e.n, cat: 'extra', w: e.w, aliases: [e.n] });
+    });
+
+    var totalW = 0, gotW = 0;
+    items.forEach(function (it) {
+      var ok = has(cvN, it.n) || it.aliases.some(function (a) { return has(cvN, a); });
+      it.present = ok;
+      totalW += it.w;
+      if (ok) gotW += it.w;
+    });
+
+    var coverage = totalW ? gotW / totalW : 0;
+
+    var sectionsRaw = readSections(cv);
+    var sections = {};
+    SECTIONS.forEach(function (s) {
+      var r = sectionsRaw[s.key];
+      var status;
+      if (r.line === -1) status = 'missing';
+      else if (r.chars >= 60) status = 'ok';
+      else status = 'weak';
+      sections[s.key] = { status: status, chars: r.chars };
+    });
+
+    var sectionScore = 0;
+    SECTIONS.forEach(function (s) {
+      var st = sections[s.key].status;
+      var pts = st === 'ok' ? 1 : st === 'weak' ? 0.5 : (s.key === 'certifications' ? 0.6 : 0);
+      sectionScore += s.weight * pts;
+    });
+
+    var q = quality(cv);
+
+    var score = Math.round((0.70 * coverage + 0.18 * sectionScore + 0.12 * q.score) * 100);
+    if (score > 98) score = 98;
+    if (score < 0) score = 0;
+
+    var missing = items.filter(function (i) { return !i.present; }).sort(function (a, b) { return b.w - a.w || a.n.localeCompare(b.n); });
+    var present = items.filter(function (i) { return i.present; }).sort(function (a, b) { return b.w - a.w || a.n.localeCompare(b.n); });
+
+    if (items.length < 3) notes.push('few_keywords');
+
+    var ctx = {
+      score: score, coverage: coverage, items: items, missing: missing, present: present,
+      sections: sections, quality: q, notes: notes, title: jdTitle(jd),
+      counts: { total: items.length, found: present.length }
+    };
+    ctx.suggestions = suggest(ctx);
+    ctx.telugu = teluguNote(ctx);
+    return ctx;
+  }
+
+  /* ---------------- sample CV (test text, no real contact details) ---------------- */
+  var SAMPLE_CV = [
+    'D. SRINIVAS',
+    'Real Estate Consultant - Kukatpally, Hyderabad',
+    'Phone: [your number] | Email: [your email]',
+    '',
+    'SUMMARY',
+    'Real Estate Consultant with 4 years of experience in Hyderabad West, covering venture plots, resale, rentals, gated communities and village-level agricultural land. I handle the full cycle from lead generation and site visits to negotiation, documentation and registration. I motivate and train the sales team, and I use digital marketing and AI tools for real estate work.',
+    '',
+    'KEY SKILLS',
+    'Venture Plots | Open Plots | Resale | Rentals | Gated Communities | Apartments | Commercial Property | Agricultural Land | Lead Generation | Site Visits | Channel Partners | Negotiation | Deal Closing | Documentation | Registration | 99acres | MagicBricks | Social Media Advertisement | MS Excel | Customer Relationship',
+    '',
+    'EXPERIENCE',
+    'Real Estate Consultant - Aduri Group, Nizampet (freelance), 2022 - 2024',
+    '- Handled venture plot and apartment enquiries from walk-in customers and online leads.',
+    '- Coordinated site visits, price discussion and booking for Aduri Aabharana, Iconic 6 and Iconic 9.',
+    '- Supported documentation and registration with customers and bank representatives.',
+    '',
+    'Real Estate Consultant - Neemsboro Farms Private Limited, Miyapur, 2019 - 2021',
+    '- Worked on venture plot sales and customer relations for Neemsboro Group projects.',
+    '- Trained and motivated a small sales team on product knowledge and customer handling.',
+    '- Ran 99acres and MagicBricks listings and social media advertisement for project enquiries.',
+    '',
+    'EDUCATION',
+    'B.Sc. (MPC) - Nagarjuna Degree & PG College, Sangareddy, 2011',
+    'Intermediate (MPC) - Government Junior College, Narsapur, 2007',
+    'SSC - 2005',
+    '',
+    'LANGUAGES',
+    'Telugu (native), English (professional working), Hindi (conversational)'
+  ].join('\n');
+
+  var SAMPLE_JD = [
+    'Real Estate Sales Manager - West Hyderabad',
+    '',
+    'We are hiring a Real Estate Sales Manager for our plotted development projects in West Hyderabad (Kukatpally, Miyapur, Bachupally).',
+    '',
+    'Responsibilities',
+    '- Drive sales of venture plots and open plots; achieve monthly sales targets.',
+    '- Generate leads through channel partners, brokers, cold calling and digital marketing.',
+    '- Conduct site visits with customers and close deals end to end.',
+    '- Handle documentation, home loan coordination and registration with the customer.',
+    '- Maintain lead follow-up in CRM and submit weekly MIS reports.',
+    '- Build a strong channel partner network and train the team on product knowledge.',
+    '',
+    'Requirements',
+    '- 4 to 6 years of field sales experience in real estate, plotted development preferred.',
+    '- Strong communication skills in Telugu and English; Hindi is a plus.',
+    '- Experience with 99acres, MagicBricks and social media advertisement.',
+    '- Knowledge of RERA and HMDA approvals, and land documentation.',
+    '- Graduate in any stream.',
+    '',
+    'Salary: Rs 40,000 to 50,000 per month fixed plus incentives.'
+  ].join('\n');
+
+  /* ================= UI ================= */
+  var T = {
+    te: {
+      brand: 'రెజ్యూమె అనలైజర్',
+      tag: 'మీ CV కీ జాబ్ కీ ఎంత మ్యాచ్ ఉందో చూడండి. ఉచితం, ఖాతా అవసరం లేదు, ఫోన్‌లోనే నడుస్తుంది.',
+      cvLabel: '1. మీ CV టెక్స్ట్ పేస్ట్ చేయండి',
+      jdLabel: '2. జాబ్ డిస్క్రిప్షన్ పేస్ట్ చేయండి',
+      cvPh: 'మీ CV మొత్తం ఇక్కడ పేస్ట్ చేయండి...',
+      jdPh: 'కంపెనీ పెట్టిన జాబ్ డిస్క్రిప్షన్ ఇక్కడ పేస్ట్ చేయండి...',
+      go: 'విశ్లేషించండి',
+      sample: 'ఉదాహరణ నింపండి',
+      clear: 'క్లియర్',
+      needBoth: 'CV మరియు జాబ్ డిస్క్రిప్షన్ రెండూ పేస్ట్ చేయండి.',
+      score: 'మ్యాచ్ శాతం',
+      scoreLine: function (f, t) { return t + ' జాబ్ కీలక మాటల్లో ' + f + ' మీ CV లో ఉన్నాయి.'; },
+      missingT: 'మీ CV లో లేనివి',
+      missingS: 'ఈ మాటలు జాబ్ అడుగుతోంది, కానీ మీ CV లో లేవు.',
+      presentT: 'మీ CV లో ఉన్నవి',
+      presentS: 'బాగుంది. ఇవి జాబ్ కి కావాలి, మీ దగ్గర ఉన్నాయి.',
+      sectionsT: 'సెక్షన్ వివరాలు',
+      sugT: 'మార్చాల్సిన లైన్స్',
+      sugS: 'ఇవి నేరుగా కాపీ చేసి మీ CV లో పెట్టుకోవచ్చు. నిజం లేని లైన్ పెట్టకండి.',
+      copy: 'కాపీ',
+      copied: 'కాపీ అయింది',
+      copyAll: 'అన్నీ కాపీ చేయండి',
+      teT: 'పెద్ద మిస్ ఏమిటి',
+      ok: 'బాగుంది', weak: 'మెరుగుపరచండి', missing: 'లేదు',
+      secName: { summary: 'సమ్మరీ', skills: 'స్కిల్స్', experience: 'అనుభవం', education: 'చదువు', certifications: 'సర్టిఫికెట్స్' },
+      noteCvShort: 'CV చాలా చిన్నది. మొత్తం CV పేస్ట్ చేయండి.',
+      noteJdShort: 'జాబ్ డిస్క్రిప్షన్ చాలా చిన్నది. పూర్తి JD పేస్ట్ చేయండి.',
+      noteFew: 'JD లో స్కిల్స్ తక్కువ కనబడ్డాయి. పూర్తి JD పేస్ట్ చేస్తే మంచి ఫలితం వస్తుంది.',
+      empty: 'ఇక్కడ ఏమీ లేదు.',
+      hint: 'చిట్కా: CV మరియు JD రెండూ టెక్స్ట్‌గా పేస్ట్ చేయాలి. ఫోటోలో ఉన్న CV ఇక్కడ పనిచేయదు.'
+    },
+    en: {
+      brand: 'Resume Analyzer',
+      tag: 'See how well your CV matches a job. Free, no account, runs on your phone.',
+      cvLabel: '1. Paste your CV text',
+      jdLabel: '2. Paste the job description',
+      cvPh: 'Paste your full CV here...',
+      jdPh: 'Paste the job description here...',
+      go: 'Analyze',
+      sample: 'Fill example',
+      clear: 'Clear',
+      needBoth: 'Paste both the CV and the job description.',
+      score: 'Match score',
+      scoreLine: function (f, t) { return f + ' of ' + t + ' job keywords are in your CV.'; },
+      missingT: 'Missing from your CV',
+      missingS: 'The job asks for these words; your CV does not have them.',
+      presentT: 'Already in your CV',
+      presentS: 'Good. The job needs these and you have them.',
+      sectionsT: 'Section check',
+      sugT: 'Lines to change',
+      sugS: 'Copy these straight into your CV. Do not add a line that is not true.',
+      copy: 'Copy',
+      copied: 'Copied',
+      copyAll: 'Copy all',
+      teT: 'Biggest gap (Telugu)',
+      ok: 'Good', weak: 'Weak', missing: 'Missing',
+      secName: { summary: 'Summary', skills: 'Skills', experience: 'Experience', education: 'Education', certifications: 'Certifications' },
+      noteCvShort: 'The CV is very short. Paste the full CV.',
+      noteJdShort: 'The job description is very short. Paste the full JD.',
+      noteFew: 'Few skills found in the JD. A full JD gives a better score.',
+      empty: 'Nothing here.',
+      hint: 'Tip: paste both as text. A CV in a photo will not work here.'
+    }
+  };
+
+  var state = { lang: 'te', last: null };
+
+  function init() {
+    var el = function (id) { return document.getElementById(id); };
+    try {
+      var saved = localStorage.getItem('ra.lang');
+      if (saved === 'en' || saved === 'te') state.lang = saved;
+      var cv = localStorage.getItem('ra.cv'), jd = localStorage.getItem('ra.jd');
+      if (cv) el('cv').value = cv;
+      if (jd) el('jd').value = jd;
+    } catch (e) {}
+
+    function paint() {
+      var t = T[state.lang];
+      document.documentElement.lang = state.lang === 'te' ? 'te' : 'en';
+      el('brand').textContent = t.brand;
+      el('tag').textContent = t.tag;
+      el('cvLabel').textContent = t.cvLabel;
+      el('jdLabel').textContent = t.jdLabel;
+      el('cv').placeholder = t.cvPh;
+      el('jd').placeholder = t.jdPh;
+      el('go').textContent = t.go;
+      el('sampleBtn').textContent = t.sample;
+      el('clearBtn').textContent = t.clear;
+      el('hint').textContent = t.hint;
+      el('langBtn').textContent = state.lang === 'te' ? 'English' : 'తెలుగు';
+      el('langBtn').setAttribute('aria-label', state.lang === 'te' ? 'Switch to English' : 'తెలుగులో చూడండి');
+      if (state.last) render(state.last);
+      else if (el('msg').textContent) el('msg').textContent = '';
+    }
+
+    el('langBtn').addEventListener('click', function () {
+      state.lang = state.lang === 'te' ? 'en' : 'te';
+      try { localStorage.setItem('ra.lang', state.lang); } catch (e) {}
+      paint();
+    });
+
+    el('sampleBtn').addEventListener('click', function () {
+      el('cv').value = SAMPLE_CV;
+      el('jd').value = SAMPLE_JD;
+      el('msg').textContent = '';
+      run();
+    });
+
+    el('clearBtn').addEventListener('click', function () {
+      el('cv').value = ''; el('jd').value = '';
+      state.last = null;
+      el('out').innerHTML = '';
+      el('out').hidden = true;
+      el('msg').textContent = '';
+      try { localStorage.removeItem('ra.cv'); localStorage.removeItem('ra.jd'); } catch (e) {}
+    });
+
+    el('go').addEventListener('click', run);
+
+    function run() {
+      var cv = el('cv').value, jd = el('jd').value;
+      try { localStorage.setItem('ra.cv', cv); localStorage.setItem('ra.jd', jd); } catch (e) {}
+      if (cv.replace(/\s/g, '').length < 40 || jd.replace(/\s/g, '').length < 40) {
+        el('msg').textContent = T[state.lang].needBoth;
+        return;
+      }
+      el('msg').textContent = '';
+      state.last = analyze(cv, jd);
+      render(state.last);
+      el('out').hidden = false;
+      el('out').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    el('out').addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('[data-copy]') : null;
+      if (!b) return;
+      var txt = b.getAttribute('data-copy');
+      copy(txt, function () {
+        var old = b.textContent;
+        b.textContent = T[state.lang].copied;
+        setTimeout(function () { b.textContent = old; }, 1400);
+      });
+    });
+
+    function copy(text, done) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallback(text, done); });
+      } else fallback(text, done);
+    }
+    function fallback(text, done) {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      done();
+    }
+
+    function render(r) {
+      var t = T[state.lang];
+      var h = [];
+      var cls = r.score >= 75 ? 'good' : r.score >= 55 ? 'mid' : 'low';
+
+      h.push('<section class="card score ' + cls + '">');
+      h.push('<div class="scoreRow"><div class="num">' + r.score + '<span>%</span></div>');
+      h.push('<div class="scoreMeta"><div class="scoreLbl">' + esc(t.score) + '</div>');
+      h.push('<div class="bar"><i style="width:' + r.score + '%"></i></div>');
+      h.push('<div class="small">' + esc(t.scoreLine(r.counts.found, r.counts.total)) + '</div></div></div>');
+      var notes = r.notes.map(function (n) {
+        return { cv_short: t.noteCvShort, jd_short: t.noteJdShort, few_keywords: t.noteFew }[n];
+      }).filter(Boolean);
+      if (notes.length) h.push('<div class="note">' + notes.map(esc).join('<br>') + '</div>');
+      h.push('</section>');
+
+      h.push('<section class="card"><h2>' + esc(t.missingT) + ' <span class="cnt">' + r.missing.length + '</span></h2>');
+      h.push('<p class="small">' + esc(t.missingS) + '</p>');
+      h.push(r.missing.length
+        ? '<div class="chips">' + r.missing.map(function (m) { return '<span class="chip miss">' + esc(display(m.n)) + '</span>'; }).join('') + '</div>'
+        : '<p class="empty">' + esc(t.empty) + '</p>');
+      h.push('</section>');
+
+      h.push('<section class="card"><h2>' + esc(t.presentT) + ' <span class="cnt">' + r.present.length + '</span></h2>');
+      h.push('<p class="small">' + esc(t.presentS) + '</p>');
+      h.push(r.present.length
+        ? '<div class="chips">' + r.present.map(function (m) { return '<span class="chip ok">' + esc(display(m.n)) + '</span>'; }).join('') + '</div>'
+        : '<p class="empty">' + esc(t.empty) + '</p>');
+      h.push('</section>');
+
+      h.push('<section class="card"><h2>' + esc(t.sectionsT) + '</h2><div class="secs">');
+      ['summary', 'skills', 'experience', 'education', 'certifications'].forEach(function (k) {
+        var st = r.sections[k].status;
+        var lbl = st === 'ok' ? t.ok : st === 'weak' ? t.weak : t.missing;
+        h.push('<div class="secRow"><span class="secName">' + esc(t.secName[k]) + '</span><span class="pill ' + st + '">' + esc(lbl) + '</span></div>');
+      });
+      h.push('</div></section>');
+
+      h.push('<section class="card"><h2>' + esc(t.sugT) + '</h2><p class="small">' + esc(t.sugS) + '</p>');
+      r.suggestions.forEach(function (s, i) {
+        h.push('<div class="sug"><div class="sugText" id="sug' + i + '">' + esc(s.text).replace(/\n/g, '<br>') + '</div>');
+        h.push('<button class="copyBtn" type="button" data-copy="' + esc(s.text) + '">' + esc(t.copy) + '</button></div>');
+      });
+      var all = r.suggestions.map(function (s) { return '- ' + s.text; }).join('\n\n');
+      h.push('<button class="ghost wide" type="button" data-copy="' + esc(all) + '">' + esc(t.copyAll) + '</button>');
+      h.push('</section>');
+
+      h.push('<section class="card telugu"><h2>' + esc(t.teT) + '</h2><p>' + esc(r.telugu) + '</p></section>');
+
+      el('out').innerHTML = h.join('');
+      el('out').hidden = false;
+    }
+
+    paint();
+  }
+
+  return {
+    analyze: analyze, init: init, SAMPLE_CV: SAMPLE_CV, SAMPLE_JD: SAMPLE_JD,
+    T: T, normalize: normalize, version: '1.0'
+  };
+});
+</script>
+</body>
+</html>
